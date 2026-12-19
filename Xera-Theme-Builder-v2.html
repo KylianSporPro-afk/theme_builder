@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xera Theme Builder — Vencord</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0812;--panel:#171020;--line:#38264e;--accent:#b266ff;--text:#f5efff;--muted:#b9a9ca}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px 48px;background:radial-gradient(ellipse at 15% 0%,#291442 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(920px,100%);margin:auto}h1{margin:0 0 6px;font-size:clamp(1.7rem,4vw,2.4rem)}h2{font-size:1.1rem;margin:0 0 12px}p{color:var(--muted);margin:6px 0 14px}
+.panel{background:rgba(23,16,32,.9);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 36px #0003}
+label{display:block;font-weight:650;margin:10px 0 6px}input[type=file],select{width:100%;background:#100b18;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}input[type=range]{width:100%;accent-color:var(--accent)}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:750;color:#170a23;background:linear-gradient(135deg,#d8b2ff,#a65bff)}button.secondary{background:#2a1d39;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.preview{min-height:220px;border:1px solid #65458a;border-radius:14px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(ellipse at 20% 20%,#6f36a5,transparent 50%),linear-gradient(135deg,#090611,#211033);background-position:center;background-size:cover;position:relative;isolation:isolate}
+.preview:before{content:"";position:absolute;inset:0;background:rgba(7,5,15,var(--overlay,.45));z-index:-1}.preview-card{padding:18px;border:1px solid #ffffff30;border-radius:14px;background:#140d20aa;backdrop-filter:blur(var(--blur,14px));max-width:460px;width:100%;box-shadow:0 10px 35px #0005}.preview-card strong{color:#d7b4ff}
+.status{font-size:.92rem;color:#d6c3e8;margin-top:10px;overflow-wrap:anywhere}.small{font-size:.88rem} .ok{color:#a8efc0}
+.warning{border-left:3px solid #d8a24b;padding:8px 12px;background:#d8a24b12;color:#ead7b7;border-radius:6px}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:20px}
+</style>
+</head>
+<body><main>
+<h1>✦ Xera Theme Builder</h1>
+<p>Choisis un fichier CSS communautaire ou Xera, sélectionne ton image, puis génère une copie personnalisée. Tout est traité localement dans ton navigateur.</p>
+
+<section class="panel">
+<h2>1. Choisis le thème CSS de départ</h2>
+<p class="small">Tu peux sélectionner <code>discordia.theme.css</code> (Lande della Discordia) ou <code>Xera-Violet-Glass-Gaming.theme.css</code>. L'original ne sera pas modifié.</p>
+<label for="themeFile">Fichier de thème (.css)</label><input id="themeFile" type="file" accept=".css,text/css">
+<div id="themeStatus" class="status">Aucun fichier CSS choisi.</div>
+<div id="detected" class="status"></div>
+</section>
+
+<section class="panel">
+<h2>2. Choisis ton image de fond</h2>
+<p class="small">JPG, PNG, WebP ou GIF. Le GIF peut rester animé. Ton image ne sera pas envoyée sur Internet.</p>
+<label for="imageFile">Image de fond</label><input id="imageFile" type="file" accept="image/*">
+<div id="imageStatus" class="status">Aucune image choisie.</div>
+<label for="overlay">Assombrissement de l'image : <span id="overlayVal">45%</span></label><input id="overlay" type="range" min="0" max="85" value="45">
+<label for="blur">Flou de l'aperçu : <span id="blurVal">18 px</span></label><input id="blur" type="range" min="0" max="30" value="18">
+<label for="fit">Affichage dans l'aperçu</label><select id="fit"><option value="cover">Remplir la zone</option><option value="contain">Afficher toute l'image</option></select>
+</section>
+
+<section class="panel">
+<h2>3. Aperçu indicatif</h2>
+<div id="preview" class="preview"><div class="preview-card"><strong>Ton Discord, ton style.</strong><br>Violet • Noir • Glassmorphism<br><span class="small">L'aperçu ne reproduit pas exactement Discord.</span></div></div>
+<div class="actions"><button id="download" disabled>Télécharger mon thème .css</button><button id="reset" class="secondary" type="button">Réinitialiser l'aperçu</button></div>
+<div id="resultStatus" class="status"></div>
+</section>
+
+<section class="panel">
+<h2>4. Installation dans Vencord</h2>
+<ol>
+<li>Choisis ton CSS d'origine et ton image, puis télécharge le nouveau CSS généré.</li>
+<li>Dans Discord, ouvre <strong>Paramètres utilisateur → Vencord → Themes</strong>, puis le dossier des thèmes locaux.</li>
+<li>Dépose le nouveau fichier dans ce dossier, reviens sur Discord et active-le.</li>
+<li>Désactive le thème d'origine si tu en as une copie déjà activée, pour éviter les conflits.</li>
+</ol>
+<div class="warning small"><strong>Important :</strong> Lande della Discordia utilise un chargeur externe via <code>@import</code>. Ce générateur garde ce chargeur et remplace sa variable d'image. Il faut donc un accès Internet pour que les styles externes se chargent. Le CSS produit peut être volumineux car l'image est intégrée au fichier. Préfère une image compressée de moins de 2 Mo.</div>
+</section>
+<footer>Aucune image n'est téléversée. Le CSS d'origine reste intact.</footer>
+</main>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+let cssText="",imageData="",imageName="",baseName="Vencord-custom-theme",imageVar="";
+const preview=$("preview"),themeInput=$("themeFile"),imageInput=$("imageFile"),overlay=$("overlay"),blur=$("blur"),fit=$("fit");
+function updatePreview(){
+ $("overlayVal").textContent=overlay.value+"%";$("blurVal").textContent=blur.value+" px";
+ preview.style.setProperty("--overlay",(Number(overlay.value)/100).toString());preview.style.setProperty("--blur",blur.value+"px");
+ preview.style.backgroundImage=imageData?`url("${imageData}")`:"radial-gradient(ellipse at 20% 20%,#6f36a5,transparent 50%),linear-gradient(135deg,#090611,#211033)";
+ preview.style.backgroundSize=fit.value;
+}
+[overlay,blur,fit].forEach(el=>el.addEventListener("input",updatePreview));
+themeInput.addEventListener("change",async()=>{
+ const f=themeInput.files&&themeInput.files[0];if(!f)return;
+ try{
+  cssText=await f.text();baseName=f.name.replace(/\.css$/i,"")||baseName;
+  const hasXera=/--xera-background-image\s*:/.test(cssText),hasDiscordia=/--custom-image-url\s*:/.test(cssText);
+  imageVar=hasXera?"--xera-background-image":hasDiscordia?"--custom-image-url":"";
+  $("themeStatus").textContent=`Thème chargé : ${f.name} (${(f.size/1024).toFixed(1)} Ko).`;
+  $("themeStatus").className="status ok";
+  $("detected").textContent=imageVar?`Variable d'image détectée : ${imageVar}`:"Variable d'image connue non détectée. Le générateur ajoutera --custom-image-url, mais le thème peut ne pas l'utiliser.";
+  $("detected").className="status";
+  checkReady();
+ }catch(e){cssText="";imageVar="";$("themeStatus").textContent="Impossible de lire ce fichier.";checkReady();}
+});
+imageInput.addEventListener("change",()=>{
+ const f=imageInput.files&&imageInput.files[0];if(!f)return;
+ if(!f.type.startsWith("image/")){$("imageStatus").textContent="Choisis un fichier image valide.";return;}
+ imageName=f.name;const r=new FileReader();
+ r.onload=()=>{imageData=String(r.result||"");$("imageStatus").textContent=`Image chargée : ${f.name} (${(f.size/1024/1024).toFixed(2)} Mo).`; $("imageStatus").className="status ok";updatePreview();checkReady();};
+ r.onerror=()=>{$("imageStatus").textContent="Impossible de lire cette image.";imageData="";checkReady();};r.readAsDataURL(f);
+});
+function checkReady(){$("download").disabled=!(cssText&&imageData);}
+$("reset").addEventListener("click",()=>{overlay.value="45";blur.value="18";fit.value="cover";updatePreview();});
+$("download").addEventListener("click",()=>{
+ if(!cssText||!imageData)return;
+ let out=cssText;
+ const escaped=imageData.replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+ const varName=imageVar||"--custom-image-url";
+ const re=varName==="--xera-background-image"?/(--xera-background-image\s*:\s*)[^;]+(;)/i:/(--custom-image-url\s*:\s*)[^;]+(;)/i;
+ if(re.test(out)){out=out.replace(re,`$1url("${escaped}")$2`);}
+ else {out += `\\n\\n:root { ${varName}: url("${escaped}"); }\\n`;}
+ // For the Discordia source, adjust its documented app blur variable too.
+ if(/--app-blur\s*:/.test(out))out=out.replace(/(--app-blur\s*:\s*)[\d.]+px(\s*;)/i,`$1${blur.value}px$2`);
+ // For Xera, adjust the overlay and blur variables.
+ if(/--xera-image-overlay\s*:/.test(out))out=out.replace(/(--xera-image-overlay\s*:\s*)rgba\(\s*7\s*,\s*5\s*,\s*15\s*,\s*[\d.]+\s*\)(\s*;)/i,`$1rgba(7, 5, 15, ${(Number(overlay.value)/100).toFixed(2)})$2`);
+ if(/--xera-blur\s*:/.test(out))out=out.replace(/(--xera-blur\s*:\s*)[\d.]+px(\s*;)/i,`$1${blur.value}px$2`);
+ const blob=new Blob([out],{type:"text/css;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`${baseName}-custom-${safeName(imageName)}.theme.css`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ $("resultStatus").textContent=`Thème créé (${(blob.size/1024/1024).toFixed(2)} Mo). Variable modifiée : ${varName}.`;
+ $("resultStatus").className="status ok";
+});
+function safeName(n){return(n||"fond").replace(/\.[^.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-").slice(0,40)||"fond";}
+updatePreview();
+})();
+</script></body></html>
